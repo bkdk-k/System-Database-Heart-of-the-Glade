@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deku System - Echo Glade</title>
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#020504;
+color:#d8ffe7;
+overflow-x:hidden;
+}
+
+/* ================= LOADING SCREEN ================= */
+#loading{
+position:fixed;
+inset:0;
+background:#000;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+.loaderText{
+font-size:2rem;
+letter-spacing:2px;
+animation:glitch 1s infinite;
+color:#6affc1;
+}
+@keyframes glitch{
+0%{text-shadow:2px 0 red;}
+50%{text-shadow:-2px 0 cyan;}
+100%{text-shadow:2px 0 red;}
+}
+
+/* ================= FOREST BACKGROUND ================= */
+.forest{
+position:fixed;
+inset:0;
+z-index:-3;
+}
+
+.forest::before{
+content:"";
+position:absolute;
+width:200%;
+height:100%;
+background:linear-gradient(to top, #020504 20%, #0b1f1a 80%);
+opacity:1;
+}
+
+.forest::after{
+content:"";
+position:absolute;
+inset:0;
+background:
+radial-gradient(circle at 20% 80%, rgba(106,255,193,0.15), transparent 40%),
+radial-gradient(circle at 80% 60%, rgba(80,255,180,0.12), transparent 45%),
+radial-gradient(circle at 50% 100%, rgba(0,255,160,0.08), transparent 50%);
+animation:forestGlow 6s infinite;
+}
+
+@keyframes forestGlow{
+0%,100%{opacity:.5;}
+50%{opacity:1;}
+}
+
+/* ================= FIREFLIES ================= */
+.firefly{
+position:fixed;
+width:4px;
+height:4px;
+background:#6affc1;
+border-radius:50%;
+box-shadow:0 0 10px #6affc1;
+animation:float 10s infinite;
+z-index:-1;
+}
+@keyframes float{
+0%{transform:translateY(0);}50%{transform:translateY(-200px);}100%{transform:translateY(0);}
+}
+
+/* ================= NAV ================= */
+nav{
+display:flex;
+justify-content:center;
+gap:20px;
+padding:20px;
+backdrop-filter:blur(10px);
+}
+nav button{
+border:1px solid #6affc1;
+background:transparent;
+color:#6affc1;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+}
+nav button:hover{
+background:#6affc1;
+color:#022;
+}
+
+.section{display:none;padding:40px;position:relative;z-index:2;}
+.active{display:block;}
+
+/* ================= PROFILE ================= */
+.avatar{
+width:130px;
+height:130px;
+border-radius:50%;
+background:radial-gradient(circle,#6affc1,transparent);
+animation:aura 2s infinite alternate;
+}
+@keyframes aura{
+from{box-shadow:0 0 10px #6affc1;}
+to{box-shadow:0 0 35px #6affc1;}
+}
+
+.expBar{
+height:18px;
+background:#111;
+border-radius:10px;
+overflow:hidden;
+}
+.expFill{
+height:100%;
+width:70%;
+background:#6affc1;
+animation:grow 2s ease;
+}
+@keyframes grow{from{width:0;}}
+
+.skills span{
+display:inline-block;
+padding:10px;
+margin:5px;
+border:1px solid #6affc1;
+cursor:pointer;
+position:relative;
+overflow:hidden;
+}
+.skills span:active{transform:scale(.95);}
+
+/* ================= MISSIONS ================= */
+.mission{
+padding:10px;
+margin:10px 0;
+border:1px solid #6affc1;
+cursor:pointer;
+}
+
+/* ================= COMPATIBILITY ================= */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:20px;
+}
+.card{
+padding:20px;
+border:1px solid #6affc1;
+cursor:pointer;
+text-align:center;
+transition:.2s;
+}
+.card:hover{
+background:rgba(106,255,193,0.15);
+}
+
+.details{
+margin-top:20px;
+padding:15px;
+border:1px solid #6affc1;
+display:none;
+}
+
+/* deeper compatibility UI */
+.compatHeader{
+font-size:1.2rem;
+margin-bottom:10px;
+color:#6affc1;
+}
+
+.popup{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#022;
+padding:15px;
+display:none;
+z-index:10;
+}
+</style>
+</head>
+<body>
+
+<!-- FOREST + LOADING -->
+<div class="forest"></div>
+
+<div id="loading">
+<div class="loaderText">SYSTEM INITIALIZING...</div>
+</div>
+
+<nav>
+<button onclick="show('profile')">Profile</button>
+<button onclick="show('missions')">Missions</button>
+<button onclick="show('compat')">Compatibility</button>
+</nav>
+
+<!-- PROFILE -->
+<div id="profile" class="section active">
+<div class="avatar"></div>
+<h1>Deku</h1>
+<p>Level 51</p>
+<div class="expBar"><div class="expFill"></div></div>
+<p>Quirk: One For All</p>
+
+<div class="skills">
+<span onclick="skillFX(this,'whip')">Black Whip</span>
+<span onclick="skillFX(this,'float')">Float</span>
+<span onclick="skillFX(this,'sense')">Danger Sense</span>
+<span onclick="unlock(this)">[LOCKED]</span>
+</div>
+</div>
+
+<!-- MISSIONS -->
+<div id="missions" class="section">
+<div class="mission" onclick="mission(this,true,'branchA')">Kill enemies 10 times!</div>
+<div class="mission" onclick="mission(this,false)">Defeat Elite Enemy</div>
+<div class="mission" onclick="mission(this,true,'branchB')">Win 3 battles</div>
+</div>
+
+<!-- COMPATIBILITY -->
+<div id="compat" class="section">
+<div class="compatHeader">ALLY SYSTEM MATRIX</div>
+
+<div class="grid">
+<div class="card" onclick="ally('Dynamight',95,'explosive')">Dynamight</div>
+<div class="card" onclick="ally('Shoto',75,'icefire')">Shoto</div>
+<div class="card" onclick="ally('Pinky',45,'acid')">Pinky</div>
+<div class="card" onclick="ally('Chargebolt',45,'electric')">Chargebolt</div>
+<div class="card" onclick="ally('Cellophane',25,'tape')">Cellophane</div>
+<div class="card" onclick="ally('Red Riot',30,'tank')">Red Riot</div>
+</div>
+
+<div id="details" class="details"></div>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<script>
+
+/* ================= LOADING ================= */
+setTimeout(()=>{
+document.getElementById('loading').style.display='none';
+},2000);
+
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* ================= SOUND ENGINE ================= */
+function sound(type){
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+o.connect(g);g.connect(ctx.destination);
+
+let freq=500;
+if(type==='explosive') freq=120;
+if(type==='electric') freq=900;
+if(type==='icefire') freq=400;
+if(type==='acid') freq=650;
+if(type==='tank') freq=220;
+
+o.frequency.value=freq;
+o.start();
+g.gain.setValueAtTime(.2,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);
+setTimeout(()=>{o.stop();ctx.close();},250);
+}
+
+function popup(t){
+let p=document.getElementById('popup');
+p.innerText=t;
+p.style.display='block';
+setTimeout(()=>p.style.display='none',2000);
+}
+
+/* ================= MISSIONS + BRANCHING ================= */
+function mission(el,success,branch){
+sound('electric');
+if(success){
+popup('Mission Achieved!');
+el.remove();
+
+if(branch==='branchA') addMission('Elite Target Appeared',true);
+if(branch==='branchB') addMission('Escort Ally Mission',false);
+
+}else{
+popup("Deku hasn't completed this quest yet!");
+}
+}
+
+function addMission(text,success){
+let d=document.createElement('div');
+d.className='mission';
+d.innerText=text;
+d.onclick=()=>mission(d,success);
+document.getElementById('missions').appendChild(d);
+}
+
+/* ================= COMPATIBILITY (DEEP SYSTEM) ================= */
+function ally(name,points,type){
+sound(type);
+popup(name+' | Ally Points: '+points);
+
+let d=document.getElementById('details');
+d.style.display='block';
+
+let rank='Unknown';
+if(points>=90) rank='SS Bond';
+else if(points>=70) rank='A Bond';
+else if(points>=40) rank='B Bond';
+else rank='C Bond';
+
+let synergy='Neutral';
+if(type==='explosive') synergy='High-risk combat sync';
+if(type==='electric') synergy='Stun + mobility synergy';
+if(type==='icefire') synergy='Balanced dual field control';
+
+ d.innerHTML=`
+ <h3>${name}</h3>
+ <p>Bond Rank: ${rank}</p>
+ <p>Synergy: ${synergy}</p>
+ <p>Ally Points: ${points}</p>
+ `;
+}
+
+/* ================= SKILL FX ================= */
+function skillFX(el,type){
+sound(type);
+el.style.boxShadow="0 0 20px #6affc1";
+setTimeout(()=>el.style.boxShadow="none",300);
+}
+
+function unlock(el){
+sound('electric');
+el.innerText='Smokescreen (Unlocked)';
+el.style.background='#6affc1';
+popup('New Quirk Skill Unlocked!');
+}
+
+/* ================= FIREFLIES ================= */
+for(let i=0;i<35;i++){
+let f=document.createElement('div');
+f.className='firefly';
+f.style.left=Math.random()*100+'%';
+f.style.top=Math.random()*100+'%';
+f.style.animationDuration=(5+Math.random()*10)+'s';
+document.body.appendChild(f);
+}
+
+</script>
+</body>
+</html>
